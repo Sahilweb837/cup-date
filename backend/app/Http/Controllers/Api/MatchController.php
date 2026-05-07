@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use App\Models\CupMatch;
+use App\Models\DatingMatch;
 use Illuminate\Http\Request;
 
 class MatchController extends Controller
@@ -11,10 +11,10 @@ class MatchController extends Controller
     public function index()
     {
         $user = auth()->user();
-        $matches = CupMatch::where('user_a_id', $user->id)
-            ->orWhere('user_b_id', $user->id)
-            ->with(['userA', 'userB'])
-            ->orderByDesc('matched_at')
+        $matches = DatingMatch::where('user_one_id', $user->id)
+            ->orWhere('user_two_id', $user->id)
+            ->with(['userOne', 'userTwo'])
+            ->orderByDesc('created_at')
             ->get();
 
         return response()->json($matches);
@@ -22,7 +22,7 @@ class MatchController extends Controller
 
     public function show($id)
     {
-        $match = CupMatch::with(['userA', 'userB'])->findOrFail($id);
+        $match = DatingMatch::with(['userOne', 'userTwo'])->findOrFail($id);
         return response()->json($match);
     }
 }

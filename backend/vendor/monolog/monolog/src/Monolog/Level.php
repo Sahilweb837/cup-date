@@ -29,88 +29,55 @@ use Psr\Log\LogLevel;
  * To get the internal value for filtering, if the includes/isLowerThan/isHigherThan methods are
  * not enough, you can use ->value to get the enum case's integer value.
  */
-enum Level: int
+class Level
 {
-    /**
-     * Detailed debug information
-     */
-    case Debug = 100;
+    public const Debug = 100;
+    public const Info = 200;
+    public const Notice = 250;
+    public const Warning = 300;
+    public const Error = 400;
+    public const Critical = 500;
+    public const Alert = 550;
+    public const Emergency = 600;
 
-    /**
-     * Interesting events
-     *
-     * Examples: User logs in, SQL logs.
-     */
-    case Info = 200;
+    public string $name;
+    public int $value;
 
-    /**
-     * Uncommon events
-     */
-    case Notice = 250;
+    private function __construct(string $name, int $value)
+    {
+        $this->name = $name;
+        $this->value = $value;
+    }
 
-    /**
-     * Exceptional occurrences that are not errors
-     *
-     * Examples: Use of deprecated APIs, poor use of an API,
-     * undesirable things that are not necessarily wrong.
-     */
-    case Warning = 300;
-
-    /**
-     * Runtime errors
-     */
-    case Error = 400;
-
-    /**
-     * Critical conditions
-     *
-     * Example: Application component unavailable, unexpected exception.
-     */
-    case Critical = 500;
-
-    /**
-     * Action must be taken immediately
-     *
-     * Example: Entire website down, database unavailable, etc.
-     * This should trigger the SMS alerts and wake you up.
-     */
-    case Alert = 550;
-
-    /**
-     * Urgent alert.
-     */
-    case Emergency = 600;
-
-    /**
-     * @param  value-of<self::NAMES>|LogLevel::*|'Debug'|'Info'|'Notice'|'Warning'|'Error'|'Critical'|'Alert'|'Emergency' $name
-     * @return static
-     */
     public static function fromName(string $name): self
     {
-        return match (strtolower($name)) {
-            'debug' => self::Debug,
-            'info' => self::Info,
-            'notice' => self::Notice,
-            'warning' => self::Warning,
-            'error' => self::Error,
-            'critical' => self::Critical,
-            'alert' => self::Alert,
-            'emergency' => self::Emergency,
+        $name = strtolower($name);
+        return match ($name) {
+            'debug' => new self('Debug', 100),
+            'info' => new self('Info', 200),
+            'notice' => new self('Notice', 250),
+            'warning' => new self('Warning', 300),
+            'error' => new self('Error', 400),
+            'critical' => new self('Critical', 500),
+            'alert' => new self('Alert', 550),
+            'emergency' => new self('Emergency', 600),
         };
     }
 
-    /**
-     * @param  value-of<self::VALUES> $value
-     * @return static
-     */
     public static function fromValue(int $value): self
     {
-        return self::from($value);
+        return match ($value) {
+            100 => new self('Debug', 100),
+            200 => new self('Info', 200),
+            250 => new self('Notice', 250),
+            300 => new self('Warning', 300),
+            400 => new self('Error', 400),
+            500 => new self('Critical', 500),
+            550 => new self('Alert', 550),
+            600 => new self('Emergency', 600),
+        };
     }
 
-    /**
-     * Returns true if the passed $level is higher or equal to $this
-     */
     public function includes(Level $level): bool
     {
         return $this->value <= $level->value;
@@ -126,84 +93,30 @@ enum Level: int
         return $this->value < $level->value;
     }
 
-    /**
-     * Returns the monolog standardized all-capitals name of the level
-     *
-     * Use this instead of $level->name which returns the enum case name (e.g. Debug vs DEBUG if you use getName())
-     *
-     * @return value-of<self::NAMES>
-     */
     public function getName(): string
     {
-        return match ($this) {
-            self::Debug => 'DEBUG',
-            self::Info => 'INFO',
-            self::Notice => 'NOTICE',
-            self::Warning => 'WARNING',
-            self::Error => 'ERROR',
-            self::Critical => 'CRITICAL',
-            self::Alert => 'ALERT',
-            self::Emergency => 'EMERGENCY',
-        };
+        return strtoupper($this->name);
     }
 
-    /**
-     * Returns the PSR-3 level matching this instance
-     *
-     * @phpstan-return \Psr\Log\LogLevel::*
-     */
     public function toPsrLogLevel(): string
     {
-        return match ($this) {
-            self::Debug => LogLevel::DEBUG,
-            self::Info => LogLevel::INFO,
-            self::Notice => LogLevel::NOTICE,
-            self::Warning => LogLevel::WARNING,
-            self::Error => LogLevel::ERROR,
-            self::Critical => LogLevel::CRITICAL,
-            self::Alert => LogLevel::ALERT,
-            self::Emergency => LogLevel::EMERGENCY,
-        };
+        return strtolower($this->name);
     }
 
-    /**
-     * Returns the RFC 5424 level matching this instance
-     *
-     * @phpstan-return int<0, 7>
-     */
     public function toRFC5424Level(): int
     {
-        return match ($this) {
-            self::Debug => 7,
-            self::Info => 6,
-            self::Notice => 5,
-            self::Warning => 4,
-            self::Error => 3,
-            self::Critical => 2,
-            self::Alert => 1,
-            self::Emergency => 0,
+        return match ($this->value) {
+            100 => 7,
+            200 => 6,
+            250 => 5,
+            300 => 4,
+            400 => 3,
+            500 => 2,
+            550 => 1,
+            600 => 0,
         };
     }
 
-    public const VALUES = [
-        100,
-        200,
-        250,
-        300,
-        400,
-        500,
-        550,
-        600,
-    ];
-
-    public const NAMES = [
-        'DEBUG',
-        'INFO',
-        'NOTICE',
-        'WARNING',
-        'ERROR',
-        'CRITICAL',
-        'ALERT',
-        'EMERGENCY',
-    ];
+    public const VALUES = [100, 200, 250, 300, 400, 500, 550, 600];
+    public const NAMES = ['DEBUG', 'INFO', 'NOTICE', 'WARNING', 'ERROR', 'CRITICAL', 'ALERT', 'EMERGENCY'];
 }

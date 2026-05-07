@@ -10,7 +10,7 @@ use App\Http\Controllers\Api\MessageController;
 
 /*
 |--------------------------------------------------------------------------
-| API Routes - CupMate Dating Platform
+| API Routes - CupDate Dating Platform
 |--------------------------------------------------------------------------
 */
 
@@ -35,10 +35,18 @@ Route::middleware('auth:api')->group(function () {
     Route::get('/matches', [MatchController::class, 'index']);
     
     // Real-time Messaging
-    Route::get('/messages/{match_id}', [MessageController::class, 'getMessages']);
-    Route::post('/messages', [MessageController::class, 'sendMessage']);
+    Route::get('/messages/{match_id}', [\App\Http\Controllers\Api\MessageController::class, 'getMessages']);
+    Route::post('/messages', [\App\Http\Controllers\Api\MessageController::class, 'sendMessage']);
     
-    // Coffee Invites
-    Route::post('/invites', [UserController::class, 'sendInvite']);
-    Route::get('/invites', [UserController::class, 'getInvites']);
+    // Social Feed
+    Route::get('/feed', [\App\Http\Controllers\Api\SocialController::class, 'getFeed']);
+    Route::post('/posts', [\App\Http\Controllers\Api\SocialController::class, 'createPost']);
+    Route::post('/posts/{id}/comment', [\App\Http\Controllers\Api\SocialController::class, 'addComment']);
+    Route::get('/stories', [\App\Http\Controllers\Api\SocialController::class, 'getStories']);
+    Route::post('/stories', [\App\Http\Controllers\Api\SocialController::class, 'createStory']);
+
+    // Coffee Shops & Date Places
+    Route::get('/venues', [\App\Http\Controllers\Api\VenueController::class, 'index']);
+    Route::post('/invites', [\App\Http\Controllers\Api\UserController::class, 'sendInvite']);
+    Route::get('/invites', [\App\Http\Controllers\Api\UserController::class, 'getInvites']);
 });

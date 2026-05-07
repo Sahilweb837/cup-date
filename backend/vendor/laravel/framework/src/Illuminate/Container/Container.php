@@ -678,7 +678,7 @@ class Container implements ArrayAccess, ContainerContract
     {
         if (PHP_VERSION_ID >= 80200) {
             if (is_callable($callback) &&
-                ! ($reflector = new ReflectionFunction($callback(...)))->isAnonymous()) {
+                ! ($reflector = new ReflectionFunction(\Closure::fromCallable($callback)))->isAnonymous()) {
                 return $reflector->getClosureScopeClass()->name ?? false;
             }
 

@@ -25,7 +25,7 @@ class VideoCallController extends Controller
             ? $match->user_b_id
             : $match->user_a_id;
 
-        $roomId = 'cupmate_' . Str::uuid();
+        $roomId = 'CupDate_' . Str::uuid();
 
         $call = VideoCall::create([
             'caller_id' => auth()->id(),

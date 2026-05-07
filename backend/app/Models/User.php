@@ -62,9 +62,19 @@ class User extends Authenticatable implements JWTSubject
         return $this->hasMany(Swipe::class, 'swiper_id');
     }
 
+    public function posts()
+    {
+        return $this->hasMany(Post::class);
+    }
+
+    public function stories()
+    {
+        return $this->hasMany(Story::class);
+    }
+
     public function matches()
     {
-        return \App\Models\CupMatch::where('user_a_id', $this->id)
-            ->orWhere('user_b_id', $this->id);
+        return DatingMatch::where('user_one_id', $this->id)
+            ->orWhere('user_two_id', $this->id);
     }
 }

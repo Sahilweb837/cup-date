@@ -37,7 +37,7 @@ class AuthController extends Controller
         $token = JWTAuth::fromUser($user);
 
         return response()->json([
-            'message' => 'Welcome to CupMate! ☕',
+            'message' => 'Welcome to CupDate! ☕',
             'user'    => $user,
             'token'   => $token,
         ], 201);

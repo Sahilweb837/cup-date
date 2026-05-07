@@ -5,7 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Models\Swipe;
-use App\Models\Block;
+use App\Models\DatingMatch;
 use Illuminate\Http\Request;
 
 class SwipeController extends Controller
@@ -52,29 +52,25 @@ class SwipeController extends Controller
                 ->exists();
 
             if ($mutualSwipe) {
-                // Create match (ensure user_a < user_b for uniqueness)
+                // Create match (ensure user_one < user_two for uniqueness)
                 [$a, $b] = $user->id < $targetId
                     ? [$user->id, $targetId]
                     : [$targetId, $user->id];
 
-                $match = \App\Models\CupMatch::firstOrCreate(
-                    ['user_a_id' => $a, 'user_b_id' => $b],
-                    ['matched_at' => now()]
+                $match = DatingMatch::firstOrCreate(
+                    ['user_one_id' => $a, 'user_two_id' => $b],
+                    ['created_at' => now()]
                 );
-
-                // Create conversation
-                \App\Models\Conversation::firstOrCreate(['match_id' => $match->id]);
 
                 $matched = true;
 
-                // Notify both users
-                broadcast(new \App\Events\NewMatch($match, $user, $target))->toOthers();
+                // Notify both users (Event logic would go here)
             }
         }
 
         return response()->json([
             'matched' => $matched,
-            'match'   => $matched ? $match->load('userA', 'userB') : null,
+            'match'   => $matched ? $match->load('userOne', 'userTwo') : null,
         ]);
     }
 

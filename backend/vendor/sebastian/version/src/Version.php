@@ -22,7 +22,7 @@ use function trim;
 
 final class Version
 {
-    private readonly string $version;
+    private string $version;
 
     public function __construct(string $release, string $path)
     {
